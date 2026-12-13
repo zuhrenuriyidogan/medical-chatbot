@@ -87,6 +87,9 @@ def parse_age_years(text: str):
     m = re.search(r"(\d+(?:\.\d+)?)\s*(month|mo\b)", t)
     if m:
         return float(m.group(1)) / 12
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(week|wk\b|day)", t)  # newborns: '3 weeks', '10 days old'
+    if m:
+        return float(m.group(1)) * (7 if m.group(2).startswith("w") else 1) / 365
     m = re.search(r"\b(\d{1,3})\b", t)
     if m:
         v = int(m.group(1))
