@@ -116,6 +116,54 @@ class DialogueTests(unittest.TestCase):
         s.handle("restart")
         self.assertEqual(s.state, "complaint")
 
+    def test_gibberish_and_numbers_are_never_taken_as_answers(self):
+        s, _ = self.run_script(["sore throat", "22", "none", "2 days", "3"])
+        self.assertEqual(s.state, "followup")
+        q = s.pending
+        for junk in ["12", "54", "=^'?", "%%", "12", "54"]:
+            out = "\n".join(s.handle(junk))
+            self.assertEqual(s.pending, q, junk)          # still on the same question
+            self.assertIn("yes or no", out)
+        self.assertNotIn(q, s.p.present | s.p.absent)
+
+    def test_not_sure_skips_explicitly(self):
+        s, _ = self.run_script(["sore throat", "22", "none", "2 days", "3"])
+        q = s.pending
+        out = "\n".join(s.handle("no idea"))
+        self.assertIn("leave that one out", out)
+        self.assertNotIn(q, s.p.present | s.p.absent)
+
+    def test_stray_number_in_complaint_is_asked_about(self):
+        s, out = self.run_script(["10 temperature"])
+        self.assertEqual(s.state, "clarify_number")
+        self.assertIn('"10"', out)
+        s.handle("yes")
+        self.assertEqual(s.p.duration_days, 10)
+        self.assertEqual(s.state, "age")
+        s2, _ = self.run_script(["10 temperature", "no"])
+        self.assertIsNone(s2.p.duration_days)
+        self.assertEqual(s2.state, "age")
+
+    def test_bare_number_for_duration_is_asked_about(self):
+        s, _ = self.run_script(["cough", "30", "none", "5"])
+        self.assertEqual(s.state, "clarify_number")
+        s.handle("hours")  # unclear -> asks again
+        self.assertEqual(s.state, "clarify_number")
+        s.handle("5 hours")
+        self.assertAlmostEqual(s.p.duration_days, 5 / 24)
+        self.assertEqual(s.state, "severity")
+
+    def test_out_of_range_safety_number_is_not_none(self):
+        s, out = self.run_script(["cough", "30", "12"])
+        self.assertEqual(s.state, "safety")
+        self.assertIn('no option "12"', out)
+
+    def test_age_in_complaint_is_not_a_duration(self):
+        s, out = self.run_script(["I am 34 years old and have a headache"])
+        self.assertEqual(s.p.age, 34)
+        self.assertIsNone(s.p.duration_days)
+        self.assertEqual(s.state, "safety")
+
     def test_headache_triggers_worst_ever_screen(self):
         s, out = self.run_script(["headache", "30", "none", "1 day", "4"])
         self.assertIn("worst you have ever had", out)

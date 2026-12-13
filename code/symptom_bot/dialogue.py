@@ -1,6 +1,7 @@
 """Conversation manager (finite-state machine) shared by the CLI and the web UI."""
 from __future__ import annotations
 
+import re
 import uuid
 
 from . import nlu
@@ -18,6 +19,26 @@ SAFETY_ITEMS = [  # (menu number, symptom ids it sets)
     (5, ["confusion"], "New confusion or not making sense"),
     (6, ["severe_bleeding"], "Heavy bleeding that will not stop"),
 ]
+
+# Varied, deterministic wording (rotated by a counter, not random, so evaluation runs stay reproducible).
+ACKS = ["Got it.", "Okay, noted.", "Thanks.", "Understood.", "Alright."]
+PAIN = {"headache", "abdominal_pain", "back_pain", "joint_pain", "ear_pain", "sore_throat", "muscle_pain",
+        "painful_urination", "rlq_pain", "chest_pain"}
+GI = {"nausea", "vomiting", "diarrhea"}
+MOOD = {"low_mood", "insomnia"}
+
+
+def empathy(present: set) -> str:
+    if present & MOOD:
+        return "Thank you for sharing that. It is not always easy to talk about how you feel."
+    if present & PAIN:
+        return "I am sorry you are dealing with this pain."
+    if "fever" in present:
+        return "Sorry to hear that, a fever can be really draining."
+    if present & GI:
+        return "That sounds really unpleasant, sorry you are going through it."
+    return "Thank you for explaining."
+
 
 MAX_FOLLOWUPS = 10
 MIN_IG_BITS = 0.03
@@ -51,6 +72,8 @@ class Session:
         self.asked: set = set()
         self.followups = 0
         self.retries = 0
+        self.clarify_num: str | None = None   # a number we could not interpret, waiting for confirmation
+        self.clarify_next = "age"              # where to go after the number is cleared up
         self.assessment: Assessment | None = None
         self.last_level: str | None = None
 
@@ -76,7 +99,7 @@ class Session:
 
         # Free text can always reveal a red flag, whatever the current question is.
         extracted = nlu.extract_symptoms(text)
-        if self.state not in ("age", "duration", "severity"):
+        if self.state not in ("age", "duration", "severity", "clarify_number"):
             self._absorb(extracted)
         if "self_harm" in self.p.present:
             return self._finish()
@@ -102,6 +125,9 @@ class Session:
         d = nlu.parse_duration_days(text)
         if d is not None:
             self.p.duration_days = d
+        age = nlu.parse_stated_age(text)
+        if age is not None:
+            self.p.age = age
         if not self.p.present:
             self.retries += 1
             if self.retries < 3:
@@ -109,15 +135,51 @@ class Session:
                         "for example 'headache and nausea' or 'burning when I urinate'?"]
         if self._emergency_now():
             return self._finish()
+        self.retries = 0
         recognised = ", ".join(SYMPTOM_BY_ID[s].label for s in sorted(self.p.present)) or "nothing specific yet"
+        msgs = [f"{empathy(self.p.present)} I understood: {recognised}."]
+        stray = nlu.unexplained_numbers(text)
+        if stray and self.p.duration_days is None:
+            return msgs + self._ask_number(stray[0], then="age")
+        return msgs + self._after_complaint()
+
+    def _after_complaint(self):
+        if self.p.age is not None:   # already said, e.g. 'I am 34 years old with a headache'
+            return self._ask_safety()
         self.state = "age"
-        return [f"Thank you. I understood: {recognised}.", "How old are you? (years; for a baby you can say '8 months')"]
+        return ["How old are you? (years; for a baby you can say '8 months')"]
+
+    # ---- a number we could not interpret: ask instead of silently dropping it
+    def _ask_number(self, num, then):
+        self.clarify_num, self.clarify_next, self.state = num, then, "clarify_number"
+        return [f'You wrote "{num}". Do you mean you have had these symptoms for {num} days? (yes / no)']
+
+    def _on_clarify_number(self, text, extracted):
+        num, nxt = self.clarify_num, self.clarify_next
+        d = nlu.parse_duration_days(text)          # they may simply rephrase: '10 hours'
+        yn = None if d is not None else (False if nlu.is_unsure(text) else nlu.parse_yes_no(text))
+        if d is None and yn is True:
+            d = float(num)
+        if d is None and yn is None:
+            return [f"{nlu.describe_unclear(text)} Have you had the symptoms for {num} days? (yes / no)"]
+        self.clarify_num = None
+        if d is not None:
+            self.p.duration_days = d
+            return ["Thanks, noted."] + (self._after_complaint() if nxt == "age" else self._ask_severity())
+        if nxt == "age":
+            return ["Okay, I will leave that number out."] + self._after_complaint()
+        self.state = "duration"
+        return ["Okay. How long then? Please include a unit, for example '5 hours', '10 days' or '2 weeks'."]
 
     def _on_age(self, text, extracted):
         age = nlu.parse_age_years(text)
         if age is None:
-            return ["Please tell me the age as a number, for example 34."]
+            return [f"{nlu.describe_unclear(text)} Please tell me the age as a number between 0 and 120, "
+                    "for example 34 (or '8 months' for a baby)."]
         self.p.age = age
+        return self._ask_safety()
+
+    def _ask_safety(self):
         self.state = "safety"
         menu = "\n".join(f"  {n}. {label}" for n, _, label in SAFETY_ITEMS)
         return ["Before we go on, do any of these apply to you RIGHT NOW?\n" + menu +
@@ -126,6 +188,10 @@ class Session:
     def _on_safety(self, text, extracted):
         nums = nlu.parse_number_list(text, 1, len(SAFETY_ITEMS))
         yn = nlu.parse_yes_no(text)
+        bad = [n for n in re.findall(r"\d+", text) if not 1 <= int(n) <= len(SAFETY_ITEMS)]
+        if bad:  # '7' or '12' must not be read as 'none of these'
+            return [f'There is no option "{bad[0]}". Please reply with numbers from 1 to {len(SAFETY_ITEMS)}, '
+                    "or 'none'."]
         if nums is not None:
             for n, ids, _ in SAFETY_ITEMS:
                 for sid in ids:
@@ -138,7 +204,7 @@ class Session:
             for _, ids, _l in SAFETY_ITEMS:
                 self.p.absent.update(s for s in ids if s not in self.p.present)
         elif not extracted:
-            return ["Please reply with the numbers that apply (1-6), or 'none'."]
+            return [f"{nlu.describe_unclear(text)} Please reply with the numbers that apply (1-6), or 'none'."]
         if self._emergency_now():
             return self._finish()
         self.state = "duration"
@@ -148,13 +214,18 @@ class Session:
 
     def _on_duration(self, text, extracted):
         d = nlu.parse_duration_days(text)
-        if d is None:
-            self.retries += 1
-            if self.retries > 4:
-                return self._ask_severity()
-            return ["Sorry, I did not get that. How long, roughly? (for example '2 days' or '5 hours')"]
-        self.p.duration_days = d
-        return self._ask_severity()
+        if d is not None:
+            self.p.duration_days = d
+            return ["Thanks."] + self._ask_severity()
+        if nlu.is_unsure(text):  # an explicit 'not sure' is accepted; gibberish never is
+            return ["No problem, we can do without it."] + self._ask_severity()
+        nums = nlu.unexplained_numbers(text)
+        if nums and re.fullmatch(r"[\d\s.]+", text.strip()):   # a bare number: ask which unit
+            self.clarify_num, self.clarify_next, self.state = nums[0], "severity", "clarify_number"
+            return [f'Do you mean {nums[0]} days? (yes / no)  You can also write it with a unit, '
+                    f"for example '{nums[0]} hours'."]
+        return [f"{nlu.describe_unclear(text)} How long have you had the symptoms, roughly? "
+                "(for example '2 days' or '5 hours', or say 'not sure')"]
 
     def _ask_severity(self):
         self.state = "severity"
@@ -163,33 +234,44 @@ class Session:
     def _on_severity(self, text, extracted):
         sev = nlu.parse_severity(text)
         if sev is None:
-            return ["Please give a number from 1 to 10 (or 'mild', 'moderate', 'severe')."]
+            why = nlu.describe_unclear(text)
+            if re.fullmatch(r"[\d\s.,]+", text.strip()):
+                why = f'"{text.strip()}" is outside the scale.'
+            return [f"{why} Please give a number from 1 to 10 (or 'mild', 'moderate', 'severe')."]
         self.p.severity = sev
         self.state = "followup"
-        return self._next_question()
+        msgs = self._next_question()
+        if self.state == "followup":
+            lead = "That sounds hard, I am sorry. " if sev >= 8 else "Thank you. "
+            msgs[0] = lead + "A few short questions now. " + msgs[0]
+        return msgs
 
     def _on_followup(self, text, extracted):
         sid = self.pending
         if sid:
-            yn = nlu.parse_yes_no(text)
-            if yn is None:
+            unsure = nlu.is_unsure(text)          # before yes/no: 'no idea' is not a 'no'
+            yn = None if unsure else nlu.parse_yes_no(text)
+            if yn is None and not unsure:
                 yn = extracted.get(sid)
-            if yn is None:
+            if yn is None and not unsure:
+                # Never accept gibberish or stray numbers as an answer: ask again, saying why.
                 self.retries += 1
-                if self.retries <= 2:
-                    return [f"Please answer yes or no. {SYMPTOM_BY_ID[sid].question}"]
-                yn_skip = True
-            else:
-                yn_skip = False
+                hint = "You can also say 'not sure'. " if self.retries >= 2 else ""
+                return [f"{nlu.describe_unclear(text)} Please answer yes or no. {hint}"
+                        f"{SYMPTOM_BY_ID[sid].question} (yes / no)"]
             self.asked.add(sid)
-            if not yn_skip:
+            if not unsure:
                 (self.p.present if yn else self.p.absent).add(sid)
                 (self.p.absent if yn else self.p.present).discard(sid)
             self.retries = 0
             self.followups += 1
+            ack = "Okay, I will leave that one out." if unsure else ACKS[self.followups % len(ACKS)]
         if self._emergency_now():
             return self._finish()
-        return self._next_question()
+        msgs = self._next_question()
+        if sid and self.state == "followup":
+            msgs[0] = f"{ack} {msgs[0]}"
+        return msgs
 
     # ----------------------------------------------------------- questioning
     def _next_question(self):

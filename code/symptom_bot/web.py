@@ -104,8 +104,11 @@ const ICON={EMERGENCY:'!',URGENT:'&#9650;',SOON:'&#9679;',ROUTINE:'&#10003;'};
 const SAFETY=['Severe trouble breathing','Chest pain / pressure','Stroke signs (face, arm, speech)',
  'Fainting','New confusion','Heavy bleeding'];
 function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d}
-function scroll(){log.scrollTop=log.scrollHeight}
-function drawSteps(){const i=STEPS.findIndex(s=>s[0]===state);const box=document.getElementById('steps');box.innerHTML='';
+// Keep the newest message in view.  Scroll after the browser has laid out the page, and again whenever
+// the chat area changes size (the answer buttons below it are redrawn after each reply and shrink it).
+function scroll(){requestAnimationFrame(()=>{log.scrollTop=log.scrollHeight})}
+new ResizeObserver(scroll).observe(log);
+function drawSteps(){const st=state==='clarify_number'?'complaint':state;const i=STEPS.findIndex(s=>s[0]===st);const box=document.getElementById('steps');box.innerHTML='';
  STEPS.forEach((s,k)=>{box.appendChild(el('div','step'+(k<i?' done':k===i?' on':''),s[1]))})}
 function row(who,node){const prev=log.lastElementChild;const r=el('div','row '+who);
  if(who==='bot'&&prev&&prev.classList.contains('bot'))r.classList.add('cont');
@@ -143,6 +146,7 @@ function drawChips(){chips.innerHTML='';
  if(state==='duration'){['Since this morning','Yesterday','3 days','1 week','3 weeks'].forEach(x=>chip(x));
   inp.placeholder='e.g. 2 days';return}
  if(state==='severity'){for(let i=1;i<=10;i++)chip(String(i),null,'sev');inp.placeholder='1 - 10';return}
+ if(state==='clarify_number'){chip('Yes','yes','go');chip('No','no');inp.placeholder="yes / no, or e.g. '10 hours'";return}
  if(state==='followup'&&/\(yes \/ no\)$/.test(lastBot)){chip('Yes','yes','go');chip('No','no');inp.placeholder='yes / no';return}
  if(state==='done_offer'){chip('Summary for my doctor','yes','go');chip('Why this result?','why');chip('Start over','restart');
   inp.placeholder="Type 'why', 'yes' or 'restart'";return}
@@ -153,7 +157,7 @@ async function send(text){busy=true;drawChips();document.getElementById('sb').di
    body:JSON.stringify({session:sid,text})});const j=await r.json();
   await new Promise(z=>setTimeout(z,250));tr.remove();sid=j.session;state=j.state||state;render(j.messages,j.level)}
  catch(e){tr.remove();addText('Connection problem - is the server still running?','bot')}
- busy=false;document.getElementById('sb').disabled=false;drawSteps();drawChips();inp.focus()}
+ busy=false;document.getElementById('sb').disabled=false;drawSteps();drawChips();scroll();inp.focus()}
 function say(v){if(busy)return;v=String(v).trim();if(!v)return;addText(v,'me');inp.value='';send(v)}
 document.getElementById('f').onsubmit=e=>{e.preventDefault();say(inp.value)};
 document.getElementById('rs').onclick=()=>{if(busy)return;log.innerHTML='';sid=null;state='complaint';send('')};

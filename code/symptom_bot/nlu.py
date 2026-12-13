@@ -62,9 +62,44 @@ _NUMWORDS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five":
 _UNIT_DAYS = {"minute": 1 / 1440, "hour": 1 / 24, "hr": 1 / 24, "day": 1, "week": 7, "month": 30, "year": 365}
 
 
+_STATED_AGE = re.compile(r"\b(\d{1,3})\s*(?:years?|yrs?)\s*old\b|\b(\d{1,3})\s*yo\b|\bage\s*(\d{1,3})\b")
+_DURATION_NUM = re.compile(r"\d+(?:\.\d+)?\s*(?:minute|hour|hr|day|week|month|year)s?")
+UNSURE = {"dont know", "do not know", "not sure", "unsure", "idk", "no idea", "maybe", "skip", "i dont know"}
+
+
+def parse_stated_age(text: str):
+    """An age mentioned in free text ('I am 34 years old', '34yo'), or None."""
+    m = _STATED_AGE.search(normalize(text))
+    if not m:
+        return None
+    v = int(next(g for g in m.groups() if g))
+    return float(v) if v <= 120 else None
+
+
+def unexplained_numbers(text: str) -> list:
+    """Numbers in free text that are neither a duration ('3 days') nor an age ('34 years old')."""
+    t = _DURATION_NUM.sub(" ", _STATED_AGE.sub(" ", normalize(text)))
+    return re.findall(r"\d+(?:\.\d+)?", t)
+
+
+def is_unsure(text: str) -> bool:
+    t = " ".join(re.findall(r"[a-z]+", normalize(text)))
+    return t in UNSURE
+
+
+def describe_unclear(text: str) -> str:
+    """A short, specific reason why an answer could not be used."""
+    t = text.strip()
+    if not re.search(r"[A-Za-z0-9]", t):
+        return "I could not read that."
+    if re.fullmatch(r"[\d\s.,]+", t):
+        return f'You wrote "{t}", which is a number.'
+    return "Sorry, I did not catch that."
+
+
 def parse_duration_days(text: str):
     """Return duration in days or None."""
-    t = normalize(text)
+    t = _STATED_AGE.sub(" ", normalize(text))  # '34 years old' is an age, not a duration
     m = re.search(r"(\d+(?:\.\d+)?)\s*(minute|hour|hr|day|week|month|year)s?", t)
     if m:
         return float(m.group(1)) * _UNIT_DAYS[m.group(2)]
