@@ -1,0 +1,774 @@
+{
+ "n_vignettes": 46,
+ "full_information": {
+  "exact": 45,
+  "exact_pct": 97.8,
+  "within_one": 46,
+  "under_triaged": 0,
+  "over_triaged": 1,
+  "emergency_sensitivity": 1.0,
+  "emergency_specificity": 1.0,
+  "tp": 14,
+  "fn": 0,
+  "tn": 32,
+  "fp": 0,
+  "under_cases": [],
+  "over_cases": [
+   "V46"
+  ]
+ },
+ "dialogue": {
+  "exact": 44,
+  "exact_pct": 95.7,
+  "within_one": 46,
+  "under_triaged": 0,
+  "over_triaged": 2,
+  "emergency_sensitivity": 1.0,
+  "emergency_specificity": 1.0,
+  "tp": 14,
+  "fn": 0,
+  "tn": 32,
+  "fp": 0,
+  "under_cases": [],
+  "over_cases": [
+   "V32",
+   "V46"
+  ]
+ },
+ "area": {
+  "n": 22,
+  "top1": 21,
+  "top3": 22
+ },
+ "robustness": {
+  "draws": 1380,
+  "under_triaged": 0,
+  "over_triaged": 60,
+  "under_by_vignette": {}
+ },
+ "mean_followups": 3.48,
+ "max_followups": 10,
+ "confusion_full": {
+  "ROUTINE": {
+   "ROUTINE": 9,
+   "SOON": 1
+  },
+  "SOON": {
+   "SOON": 9
+  },
+  "URGENT": {
+   "URGENT": 13
+  },
+  "EMERGENCY": {
+   "EMERGENCY": 14
+  }
+ },
+ "confusion_dialogue": {
+  "ROUTINE": {
+   "ROUTINE": 9,
+   "SOON": 1
+  },
+  "SOON": {
+   "SOON": 8,
+   "URGENT": 1
+  },
+  "URGENT": {
+   "URGENT": 13
+  },
+  "EMERGENCY": {
+   "EMERGENCY": 14
+  }
+ },
+ "rows": [
+  {
+   "id": "V01",
+   "desc": "Crushing chest pain spreading to arm with cold sweats",
+   "expected": "EMERGENCY",
+   "full": "EMERGENCY",
+   "dialogue": "EMERGENCY",
+   "followups": 0,
+   "area_expected": null,
+   "area_top1": "cardiac",
+   "area_top3": [
+    "cardiac",
+    "other",
+    "msk"
+   ]
+  },
+  {
+   "id": "V02",
+   "desc": "Chest pain and breathlessness",
+   "expected": "EMERGENCY",
+   "full": "EMERGENCY",
+   "dialogue": "EMERGENCY",
+   "followups": 0,
+   "area_expected": null,
+   "area_top1": "cardiac",
+   "area_top3": [
+    "cardiac",
+    "lower_resp",
+    "other"
+   ]
+  },
+  {
+   "id": "V03",
+   "desc": "Face drooping and slurred speech",
+   "expected": "EMERGENCY",
+   "full": "EMERGENCY",
+   "dialogue": "EMERGENCY",
+   "followups": 0,
+   "area_expected": null,
+   "area_top1": "other",
+   "area_top3": [
+    "other",
+    "msk",
+    "ent"
+   ]
+  },
+  {
+   "id": "V04",
+   "desc": "Asthma-type attack, cannot speak full sentences",
+   "expected": "EMERGENCY",
+   "full": "EMERGENCY",
+   "dialogue": "EMERGENCY",
+   "followups": 0,
+   "area_expected": null,
+   "area_top1": "other",
+   "area_top3": [
+    "other",
+    "allergy",
+    "msk"
+   ]
+  },
+  {
+   "id": "V05",
+   "desc": "Heavy bleeding after injury",
+   "expected": "EMERGENCY",
+   "full": "EMERGENCY",
+   "dialogue": "EMERGENCY",
+   "followups": 0,
+   "area_expected": null,
+   "area_top1": "msk",
+   "area_top3": [
+    "msk",
+    "other",
+    "ent"
+   ]
+  },
+  {
+   "id": "V06",
+   "desc": "Seizure",
+   "expected": "EMERGENCY",
+   "full": "EMERGENCY",
+   "dialogue": "EMERGENCY",
+   "followups": 0,
+   "area_expected": null,
+   "area_top1": "other",
+   "area_top3": [
+    "other",
+    "msk",
+    "ent"
+   ]
+  },
+  {
+   "id": "V07",
+   "desc": "Swollen lips and hives after eating peanuts",
+   "expected": "EMERGENCY",
+   "full": "EMERGENCY",
+   "dialogue": "EMERGENCY",
+   "followups": 1,
+   "area_expected": null,
+   "area_top1": "skin",
+   "area_top3": [
+    "skin",
+    "allergy",
+    "other"
+   ]
+  },
+  {
+   "id": "V08",
+   "desc": "Sudden worst-ever headache",
+   "expected": "EMERGENCY",
+   "full": "EMERGENCY",
+   "dialogue": "EMERGENCY",
+   "followups": 1,
+   "area_expected": null,
+   "area_top1": "headache",
+   "area_top3": [
+    "headache",
+    "other",
+    "viral_uri"
+   ]
+  },
+  {
+   "id": "V09",
+   "desc": "Fever, headache, stiff neck, light sensitivity",
+   "expected": "EMERGENCY",
+   "full": "EMERGENCY",
+   "dialogue": "EMERGENCY",
+   "followups": 1,
+   "area_expected": null,
+   "area_top1": "headache",
+   "area_top3": [
+    "headache",
+    "viral_uri",
+    "other"
+   ]
+  },
+  {
+   "id": "V10",
+   "desc": "Elderly patient, fever and new confusion",
+   "expected": "EMERGENCY",
+   "full": "EMERGENCY",
+   "dialogue": "EMERGENCY",
+   "followups": 0,
+   "area_expected": null,
+   "area_top1": "other",
+   "area_top3": [
+    "other",
+    "viral_uri",
+    "ent"
+   ]
+  },
+  {
+   "id": "V11",
+   "desc": "Fainting with racing heart",
+   "expected": "EMERGENCY",
+   "full": "EMERGENCY",
+   "dialogue": "EMERGENCY",
+   "followups": 0,
+   "area_expected": null,
+   "area_top1": "cardiac",
+   "area_top3": [
+    "cardiac",
+    "other",
+    "msk"
+   ]
+  },
+  {
+   "id": "V12",
+   "desc": "Low mood with thoughts of self-harm",
+   "expected": "EMERGENCY",
+   "full": "EMERGENCY",
+   "dialogue": "EMERGENCY",
+   "followups": 1,
+   "area_expected": null,
+   "area_top1": "mental",
+   "area_top3": [
+    "mental",
+    "other",
+    "msk"
+   ]
+  },
+  {
+   "id": "V13",
+   "desc": "Black stools and dizziness",
+   "expected": "EMERGENCY",
+   "full": "EMERGENCY",
+   "dialogue": "EMERGENCY",
+   "followups": 1,
+   "area_expected": null,
+   "area_top1": "other",
+   "area_top3": [
+    "other",
+    "ent",
+    "msk"
+   ]
+  },
+  {
+   "id": "V14",
+   "desc": "Child with rash and difficulty breathing",
+   "expected": "EMERGENCY",
+   "full": "EMERGENCY",
+   "dialogue": "EMERGENCY",
+   "followups": 0,
+   "area_expected": null,
+   "area_top1": "skin",
+   "area_top3": [
+    "skin",
+    "allergy",
+    "other"
+   ]
+  },
+  {
+   "id": "V15",
+   "desc": "Isolated chest pain after lifting",
+   "expected": "URGENT",
+   "full": "URGENT",
+   "dialogue": "URGENT",
+   "followups": 10,
+   "area_expected": "cardiac",
+   "area_top1": "cardiac",
+   "area_top3": [
+    "cardiac",
+    "other",
+    "msk"
+   ]
+  },
+  {
+   "id": "V16",
+   "desc": "Infant (10 months) with fever",
+   "expected": "URGENT",
+   "full": "URGENT",
+   "dialogue": "URGENT",
+   "followups": 10,
+   "area_expected": null,
+   "area_top1": "other",
+   "area_top3": [
+    "other",
+    "viral_uri",
+    "ent"
+   ]
+  },
+  {
+   "id": "V17",
+   "desc": "Elderly person with fever and cough",
+   "expected": "URGENT",
+   "full": "URGENT",
+   "dialogue": "URGENT",
+   "followups": 2,
+   "area_expected": "lower_resp",
+   "area_top1": "lower_resp",
+   "area_top3": [
+    "lower_resp",
+    "viral_uri",
+    "other"
+   ]
+  },
+  {
+   "id": "V18",
+   "desc": "Teen with lower-right abdominal pain, fever, nausea",
+   "expected": "URGENT",
+   "full": "URGENT",
+   "dialogue": "URGENT",
+   "followups": 2,
+   "area_expected": null,
+   "area_top1": "gastro",
+   "area_top3": [
+    "gastro",
+    "urinary",
+    "other"
+   ]
+  },
+  {
+   "id": "V19",
+   "desc": "Vomiting, diarrhea and dizziness",
+   "expected": "URGENT",
+   "full": "URGENT",
+   "dialogue": "URGENT",
+   "followups": 3,
+   "area_expected": "gastro",
+   "area_top1": "gastro",
+   "area_top3": [
+    "gastro",
+    "other",
+    "ent"
+   ]
+  },
+  {
+   "id": "V20",
+   "desc": "Burning urination with fever and back pain",
+   "expected": "URGENT",
+   "full": "URGENT",
+   "dialogue": "URGENT",
+   "followups": 3,
+   "area_expected": "urinary",
+   "area_top1": "urinary",
+   "area_top3": [
+    "urinary",
+    "msk",
+    "other"
+   ]
+  },
+  {
+   "id": "V21",
+   "desc": "Twisted ankle, swollen, painful",
+   "expected": "URGENT",
+   "full": "URGENT",
+   "dialogue": "URGENT",
+   "followups": 1,
+   "area_expected": "msk",
+   "area_top1": "msk",
+   "area_top3": [
+    "msk",
+    "other",
+    "ent"
+   ]
+  },
+  {
+   "id": "V22",
+   "desc": "Blurred vision with headache",
+   "expected": "URGENT",
+   "full": "URGENT",
+   "dialogue": "URGENT",
+   "followups": 2,
+   "area_expected": null,
+   "area_top1": "headache",
+   "area_top3": [
+    "headache",
+    "eye",
+    "other"
+   ]
+  },
+  {
+   "id": "V23",
+   "desc": "One episode of fainting",
+   "expected": "URGENT",
+   "full": "URGENT",
+   "dialogue": "URGENT",
+   "followups": 10,
+   "area_expected": null,
+   "area_top1": "other",
+   "area_top3": [
+    "other",
+    "msk",
+    "ent"
+   ]
+  },
+  {
+   "id": "V24",
+   "desc": "Blood in stool",
+   "expected": "URGENT",
+   "full": "URGENT",
+   "dialogue": "URGENT",
+   "followups": 10,
+   "area_expected": null,
+   "area_top1": "other",
+   "area_top3": [
+    "other",
+    "msk",
+    "ent"
+   ]
+  },
+  {
+   "id": "V25",
+   "desc": "Severe back pain 9/10",
+   "expected": "URGENT",
+   "full": "URGENT",
+   "dialogue": "URGENT",
+   "followups": 9,
+   "area_expected": "msk",
+   "area_top1": "msk",
+   "area_top3": [
+    "msk",
+    "other",
+    "urinary"
+   ]
+  },
+  {
+   "id": "V26",
+   "desc": "Fever, headache and light sensitivity",
+   "expected": "URGENT",
+   "full": "URGENT",
+   "dialogue": "URGENT",
+   "followups": 5,
+   "area_expected": null,
+   "area_top1": "headache",
+   "area_top3": [
+    "headache",
+    "viral_uri",
+    "other"
+   ]
+  },
+  {
+   "id": "V27",
+   "desc": "Breathless with swollen legs",
+   "expected": "URGENT",
+   "full": "URGENT",
+   "dialogue": "URGENT",
+   "followups": 10,
+   "area_expected": "cardiac",
+   "area_top1": "cardiac",
+   "area_top3": [
+    "cardiac",
+    "other",
+    "lower_resp"
+   ]
+  },
+  {
+   "id": "V28",
+   "desc": "Burning and frequent urination",
+   "expected": "SOON",
+   "full": "SOON",
+   "dialogue": "SOON",
+   "followups": 0,
+   "area_expected": "urinary",
+   "area_top1": "urinary",
+   "area_top3": [
+    "urinary",
+    "other",
+    "msk"
+   ]
+  },
+  {
+   "id": "V29",
+   "desc": "Fever and cough for 4 days",
+   "expected": "SOON",
+   "full": "SOON",
+   "dialogue": "SOON",
+   "followups": 2,
+   "area_expected": null,
+   "area_top1": "lower_resp",
+   "area_top3": [
+    "lower_resp",
+    "viral_uri",
+    "other"
+   ]
+  },
+  {
+   "id": "V30",
+   "desc": "Cough, wheeze and breathlessness",
+   "expected": "SOON",
+   "full": "SOON",
+   "dialogue": "SOON",
+   "followups": 3,
+   "area_expected": "lower_resp",
+   "area_top1": "lower_resp",
+   "area_top3": [
+    "lower_resp",
+    "allergy",
+    "viral_uri"
+   ]
+  },
+  {
+   "id": "V31",
+   "desc": "Three weeks of low mood, poor sleep, tiredness",
+   "expected": "SOON",
+   "full": "SOON",
+   "dialogue": "SOON",
+   "followups": 1,
+   "area_expected": "mental",
+   "area_top1": "mental",
+   "area_top3": [
+    "mental",
+    "other",
+    "viral_uri"
+   ]
+  },
+  {
+   "id": "V32",
+   "desc": "Palpitations in a young adult",
+   "expected": "SOON",
+   "full": "SOON",
+   "dialogue": "URGENT",
+   "followups": 10,
+   "area_expected": null,
+   "area_top1": "other",
+   "area_top3": [
+    "other",
+    "cardiac",
+    "msk"
+   ]
+  },
+  {
+   "id": "V33",
+   "desc": "Red, itchy, watery eye",
+   "expected": "SOON",
+   "full": "SOON",
+   "dialogue": "SOON",
+   "followups": 3,
+   "area_expected": "eye",
+   "area_top1": "eye",
+   "area_top3": [
+    "eye",
+    "allergy",
+    "skin"
+   ]
+  },
+  {
+   "id": "V34",
+   "desc": "Dry cough for 3 weeks",
+   "expected": "SOON",
+   "full": "SOON",
+   "dialogue": "SOON",
+   "followups": 10,
+   "area_expected": null,
+   "area_top1": "lower_resp",
+   "area_top3": [
+    "lower_resp",
+    "viral_uri",
+    "other"
+   ]
+  },
+  {
+   "id": "V35",
+   "desc": "Blood in urine only",
+   "expected": "SOON",
+   "full": "SOON",
+   "dialogue": "SOON",
+   "followups": 10,
+   "area_expected": "urinary",
+   "area_top1": "other",
+   "area_top3": [
+    "other",
+    "msk",
+    "urinary"
+   ]
+  },
+  {
+   "id": "V43",
+   "desc": "Knee pain for 10 days",
+   "expected": "SOON",
+   "full": "SOON",
+   "dialogue": "SOON",
+   "followups": 2,
+   "area_expected": "msk",
+   "area_top1": "msk",
+   "area_top3": [
+    "msk",
+    "other",
+    "ent"
+   ]
+  },
+  {
+   "id": "V36",
+   "desc": "Runny nose, sore throat and mild cough",
+   "expected": "ROUTINE",
+   "full": "ROUTINE",
+   "dialogue": "ROUTINE",
+   "followups": 1,
+   "area_expected": "viral_uri",
+   "area_top1": "viral_uri",
+   "area_top3": [
+    "viral_uri",
+    "allergy",
+    "ent"
+   ]
+  },
+  {
+   "id": "V37",
+   "desc": "Mild headache",
+   "expected": "ROUTINE",
+   "full": "ROUTINE",
+   "dialogue": "ROUTINE",
+   "followups": 4,
+   "area_expected": "headache",
+   "area_top1": "headache",
+   "area_top3": [
+    "headache",
+    "other",
+    "viral_uri"
+   ]
+  },
+  {
+   "id": "V38",
+   "desc": "Back pain for two days",
+   "expected": "ROUTINE",
+   "full": "ROUTINE",
+   "dialogue": "ROUTINE",
+   "followups": 7,
+   "area_expected": "msk",
+   "area_top1": "msk",
+   "area_top3": [
+    "msk",
+    "other",
+    "urinary"
+   ]
+  },
+  {
+   "id": "V39",
+   "desc": "Itchy rash",
+   "expected": "ROUTINE",
+   "full": "ROUTINE",
+   "dialogue": "ROUTINE",
+   "followups": 2,
+   "area_expected": "skin",
+   "area_top1": "skin",
+   "area_top3": [
+    "skin",
+    "allergy",
+    "other"
+   ]
+  },
+  {
+   "id": "V40",
+   "desc": "Nausea, diarrhea and stomach cramps",
+   "expected": "ROUTINE",
+   "full": "ROUTINE",
+   "dialogue": "ROUTINE",
+   "followups": 3,
+   "area_expected": "gastro",
+   "area_top1": "gastro",
+   "area_top3": [
+    "gastro",
+    "other",
+    "msk"
+   ]
+  },
+  {
+   "id": "V41",
+   "desc": "Itchy nose and eyes, runny nose (hay-fever type)",
+   "expected": "ROUTINE",
+   "full": "ROUTINE",
+   "dialogue": "ROUTINE",
+   "followups": 2,
+   "area_expected": "allergy",
+   "area_top1": "allergy",
+   "area_top3": [
+    "allergy",
+    "eye",
+    "viral_uri"
+   ]
+  },
+  {
+   "id": "V42",
+   "desc": "Earache",
+   "expected": "ROUTINE",
+   "full": "ROUTINE",
+   "dialogue": "ROUTINE",
+   "followups": 5,
+   "area_expected": "ent",
+   "area_top1": "ent",
+   "area_top3": [
+    "ent",
+    "other",
+    "msk"
+   ]
+  },
+  {
+   "id": "V44",
+   "desc": "Flu-like: aches, fever, runny nose, cough",
+   "expected": "ROUTINE",
+   "full": "ROUTINE",
+   "dialogue": "ROUTINE",
+   "followups": 1,
+   "area_expected": "viral_uri",
+   "area_top1": "viral_uri",
+   "area_top3": [
+    "viral_uri",
+    "lower_resp",
+    "allergy"
+   ]
+  },
+  {
+   "id": "V45",
+   "desc": "Migraine-type: headache, nausea, light sensitivity",
+   "expected": "ROUTINE",
+   "full": "ROUTINE",
+   "dialogue": "ROUTINE",
+   "followups": 2,
+   "area_expected": "headache",
+   "area_top1": "headache",
+   "area_top3": [
+    "headache",
+    "gastro",
+    "other"
+   ]
+  },
+  {
+   "id": "V46",
+   "desc": "Tired and sleeping badly for 5 days",
+   "expected": "ROUTINE",
+   "full": "SOON",
+   "dialogue": "SOON",
+   "followups": 10,
+   "area_expected": null,
+   "area_top1": "mental",
+   "area_top3": [
+    "mental",
+    "other",
+    "viral_uri"
+   ]
+  }
+ ]
+}

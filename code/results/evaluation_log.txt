@@ -1,0 +1,86 @@
+{
+ "n_vignettes": 46,
+ "full_information": {
+  "exact": 45,
+  "exact_pct": 97.8,
+  "within_one": 46,
+  "under_triaged": 0,
+  "over_triaged": 1,
+  "emergency_sensitivity": 1.0,
+  "emergency_specificity": 1.0,
+  "tp": 14,
+  "fn": 0,
+  "tn": 32,
+  "fp": 0,
+  "under_cases": [],
+  "over_cases": [
+   "V46"
+  ]
+ },
+ "dialogue": {
+  "exact": 44,
+  "exact_pct": 95.7,
+  "within_one": 46,
+  "under_triaged": 0,
+  "over_triaged": 2,
+  "emergency_sensitivity": 1.0,
+  "emergency_specificity": 1.0,
+  "tp": 14,
+  "fn": 0,
+  "tn": 32,
+  "fp": 0,
+  "under_cases": [],
+  "over_cases": [
+   "V32",
+   "V46"
+  ]
+ },
+ "area": {
+  "n": 22,
+  "top1": 21,
+  "top3": 22
+ },
+ "robustness": {
+  "draws": 1380,
+  "under_triaged": 0,
+  "over_triaged": 60,
+  "under_by_vignette": {}
+ },
+ "mean_followups": 3.48,
+ "max_followups": 10,
+ "confusion_full": {
+  "ROUTINE": {
+   "ROUTINE": 9,
+   "SOON": 1
+  },
+  "SOON": {
+   "SOON": 9
+  },
+  "URGENT": {
+   "URGENT": 13
+  },
+  "EMERGENCY": {
+   "EMERGENCY": 14
+  }
+ },
+ "confusion_dialogue": {
+  "ROUTINE": {
+   "ROUTINE": 9,
+   "SOON": 1
+  },
+  "SOON": {
+   "SOON": 8,
+   "URGENT": 1
+  },
+  "URGENT": {
+   "URGENT": 13
+  },
+  "EMERGENCY": {
+   "EMERGENCY": 14
+  }
+ }
+}
+
+Mismatches (expected -> full / dialogue):
+  V32 Palpitations in a young adult                    SOON      -> SOON      / URGENT   
+  V46 Tired and sleeping badly for 5 days              ROUTINE   -> SOON      / SOON     
