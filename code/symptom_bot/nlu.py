@@ -9,7 +9,7 @@ from .kb import SYMPTOMS
 
 NEGATIONS = {"no", "not", "without", "never", "denies", "none", "havent", "hasnt", "dont", "doesnt",
              "didnt", "free", "nor"}
-CLAUSE_BREAK = re.compile(r"[.;!?]|\bbut\b|\bhowever\b|\balthough\b")
+CLAUSE_BREAK = re.compile(r"[.,;!?]|\bbut\b|\bhowever\b|\balthough\b")
 WINDOW = 4  # words between a negation cue and the symptom
 
 YES = {"yes", "y", "yeah", "yep", "yup", "sure", "correct", "true", "evet", "definitely", "ok", "okay"}
@@ -42,7 +42,7 @@ def extract_symptoms(text: str) -> dict:
 
 
 def parse_yes_no(text: str):
-    """True / False / None (unclear)."""
+    """True / False / None (unclear).  A negation is always checked before a 'yes' reading."""
     words = re.findall(r"[a-z]+", normalize(text))
     if not words:
         return None
@@ -50,10 +50,11 @@ def parse_yes_no(text: str):
         return True
     if words[0] in NO or (words[0] == "not" and len(words) > 1 and words[1] in {"really", "at"}):
         return False
-    if words[0] in {"i", "we"} and len(words) > 1 and words[1] in {"do", "have"}:
-        return True
-    if words[0] == "i" and len(words) > 2 and words[1] in {"dont", "do"} and words[2] in {"not", "have"}:
-        return False
+    if words[0] in {"i", "we"} and len(words) > 1:
+        if any(w in NEGATIONS for w in words[1:4]):   # 'I do not', 'I do not have a fever', 'I dont'
+            return False
+        if words[1] in {"do", "have"}:
+            return True
     return None
 
 
@@ -100,7 +101,7 @@ def describe_unclear(text: str) -> str:
 def parse_duration_days(text: str):
     """Return duration in days or None."""
     t = _STATED_AGE.sub(" ", normalize(text))  # '34 years old' is an age, not a duration
-    m = re.search(r"(\d+(?:\.\d+)?)\s*(minute|hour|hr|day|week|month|year)s?", t)
+    m = re.search(r"(?<![-\d.])(\d+(?:\.\d+)?)\s*(minute|hour|hr|day|week|month|year)s?", t)
     if m:
         return float(m.group(1)) * _UNIT_DAYS[m.group(2)]
     m = re.search(r"\b(a|an|one|two|three|four|five|six|seven|eight|nine|ten|couple of|few|several)\s+"
@@ -117,19 +118,32 @@ def parse_duration_days(text: str):
     return None
 
 
+_AGE_FILLER = {"i", "am", "im", "its", "it", "is", "my", "age", "aged", "about", "around", "roughly", "years",
+               "year", "yrs", "yr", "old", "yo", "a", "the", "of", "and", "female", "male", "woman", "man",
+               "girl", "boy", "lady", "guy"}
+_NUM_FILLER = {"i", "would", "say", "its", "it", "is", "about", "around", "like", "maybe", "roughly", "a",
+               "an", "the", "of", "out", "pain", "overall", "probably"}
+
+
+def _rest(t: str, fillers: set) -> str:
+    """What is left of the answer after filler words are dropped (so 'asdf 5' stays 'asdf 5')."""
+    t = re.sub(r"\bout of 10\b|/\s*10\b", " ", t)
+    return " ".join(w for w in t.split() if w not in fillers)
+
+
 def parse_age_years(text: str):
-    t = normalize(text)
-    m = re.search(r"(\d+(?:\.\d+)?)\s*(month|mo\b)", t)
+    rest = _rest(normalize(text), _AGE_FILLER)
+    m = re.fullmatch(r"(\d+(?:\.\d+)?) ?(month|months|mo)", rest)
     if m:
         return float(m.group(1)) / 12
-    m = re.search(r"(\d+(?:\.\d+)?)\s*(week|wk\b|day)", t)  # newborns: '3 weeks', '10 days old'
+    m = re.fullmatch(r"(\d+(?:\.\d+)?) ?(weeks?|wk|days?)", rest)  # newborns: '3 weeks', '10 days old'
     if m:
         return float(m.group(1)) * (7 if m.group(2).startswith("w") else 1) / 365
-    m = re.search(r"\b(\d{1,3})\b", t)
+    m = re.fullmatch(r"\d{1,3}(?:\.\d+)?", rest)
     if m:
-        v = int(m.group(1))
+        v = float(rest)
         if 0 <= v <= 120:
-            return float(v)
+            return v
     return None
 
 
@@ -139,9 +153,12 @@ _SEV_WORDS = {"unbearable": 10, "worst": 10, "excruciating": 10, "severe": 8, "t
 
 def parse_severity(text: str):
     t = normalize(text)
-    m = re.search(r"\b(10|[1-9])\b", t)
-    if m:
-        return int(m.group(1))
+    rest = _rest(t, _NUM_FILLER)
+    if re.fullmatch(r"\d+", rest):
+        v = int(rest)
+        return v if 1 <= v <= 10 else None
+    if re.search(r"\d", t):          # other digits mixed with text, '-1', '1.5': not a valid answer
+        return None
     for w, v in _SEV_WORDS.items():
         if re.search(r"\b" + w, t):
             return v

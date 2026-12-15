@@ -6,8 +6,8 @@ All medical parameters are illustrative team-authored values, not clinically val
 
 ## Run
     python3 -m symptom_bot            # command-line chat (type 'why', 'restart', 'quit')
-    python3 -m symptom_bot --web      # browser UI at http://localhost:8000
-    python3 -m unittest discover -s tests          # 27 tests
+    python3 -m symptom_bot --web      # browser UI at http://127.0.0.1:8000
+    python3 -m unittest discover -s tests          # 31 tests
     python3 -m symptom_bot.evaluate                # evaluation on 46 synthetic vignettes -> results/
 
 Run from inside the code/ folder. Python 3.10+, standard library only (matplotlib only if you redraw the figure).

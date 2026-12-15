@@ -1,6 +1,7 @@
 """Conversation manager (finite-state machine) shared by the CLI and the web UI."""
 from __future__ import annotations
 
+import copy
 import re
 import uuid
 
@@ -101,6 +102,17 @@ class Session:
         extracted = nlu.extract_symptoms(text)
         if self.state not in ("age", "duration", "severity", "clarify_number"):
             self._absorb(extracted)
+        else:
+            # While a number is being asked for, newly reported symptoms are only taken in
+            # if together with what we know they make an emergency.
+            alarm = {sid: v for sid, v in extracted.items() if v}
+            if alarm:
+                trial = copy.deepcopy(self.p)
+                self.p, saved = trial, self.p
+                self._absorb(alarm)
+                if self._emergency_now():
+                    return self._finish()
+                self.p = saved
         if "self_harm" in self.p.present:
             return self._finish()
 
@@ -322,6 +334,8 @@ class Session:
         elif a.low_confidence:
             msgs.append("Your symptoms do not clearly match a common pattern, so a doctor should look at them. "
                         "Start with a family physician.")
+        if not (a.level in ("SOON", "ROUTINE", "URGENT") and a.top_areas and not a.low_confidence):
+            msgs.append("This is guidance about where to go, not a diagnosis.")
         msgs.append("Would you like a short summary to show your doctor? (yes / no). "
                     "You can also type 'why' to see how I reached this, or 'restart'.")
         self.state = "done_offer"
@@ -343,6 +357,8 @@ class Session:
         lines = ["How I reached this result (decision trace):"]
         lines.append(f"- Urgency from rules: {a.rule_driven_level}; from likely care area: {a.area_driven_level}; "
                      f"final = the higher of the two.")
+        if a.low_confidence:
+            lines.append("- No common symptom pattern matched, so the level was raised to at least SOON as a safety step.")
         if a.fired:
             lines.append("- Rules that fired: " + "; ".join(f"{r.id}: {r.reason}" for r in a.fired))
         lines.append("- Bayesian pattern scores (prior x symptom likelihoods): " +

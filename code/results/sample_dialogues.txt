@@ -100,4 +100,5 @@ YOU: I have crushing chest pain and cold sweats
 BOT: RESULT: EMERGENCY
 BOT: Call 112 or go to the nearest emergency department NOW. Do not drive yourself; if you are alone, ask someone nearby to stay with you.
 BOT: Why: Chest pain together with a warning feature (spreading pain, sweats, breathlessness or fainting).
+BOT: This is guidance about where to go, not a diagnosis.
 BOT: Would you like a short summary to show your doctor? (yes / no). You can also type 'why' to see how I reached this, or 'restart'.

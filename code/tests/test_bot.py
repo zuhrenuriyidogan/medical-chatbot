@@ -25,6 +25,19 @@ class NLUTests(unittest.TestCase):
         self.assertFalse(nlu.parse_yes_no("nope"))
         self.assertIsNone(nlu.parse_yes_no("maybe"))
 
+    def test_yes_no_negations(self):
+        self.assertFalse(nlu.parse_yes_no("I do not"))
+        self.assertFalse(nlu.parse_yes_no("I do not have a fever"))
+        self.assertTrue(nlu.parse_yes_no("I have a fever"))
+
+    def test_invalid_numbers_are_rejected(self):
+        for bad in ("-1", "asdf 5", "150"):
+            self.assertIsNone(nlu.parse_age_years(bad))
+        for bad in ("-1", "1.5", "asdf 5", "0", "11"):
+            self.assertIsNone(nlu.parse_severity(bad))
+        self.assertEqual(nlu.parse_age_years("I am 34 years old"), 34)
+        self.assertEqual(nlu.parse_severity("7 out of 10"), 7)
+
     def test_numbers(self):
         self.assertEqual(nlu.parse_duration_days("3 weeks"), 21)
         self.assertAlmostEqual(nlu.parse_duration_days("a couple of days"), 2)
@@ -167,6 +180,21 @@ class DialogueTests(unittest.TestCase):
     def test_headache_triggers_worst_ever_screen(self):
         s, out = self.run_script(["headache", "30", "none", "1 day", "4"])
         self.assertIn("worst you have ever had", out)
+
+class DialogueFixTests(unittest.TestCase):
+    def test_red_flag_while_asked_for_age(self):
+        d = Session()
+        d.greeting()
+        d.handle("I have a headache")
+        out = d.handle("I have chest pain and cold sweat")
+        self.assertIn("EMERGENCY", out[0])
+
+    def test_every_emergency_result_says_not_a_diagnosis(self):
+        d = Session()
+        d.greeting()
+        out = d.handle("I cannot breathe")
+        self.assertIn("EMERGENCY", " ".join(out))
+        self.assertIn("not a diagnosis", " ".join(out).lower())
 
 
 if __name__ == "__main__":
